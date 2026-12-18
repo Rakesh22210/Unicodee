@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>UNICODE — Code · Learn · Build</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<style>
+:root{--bg:#0b1020;--panel:#111a2e;--panel2:#0d1527;--text:#eaf0ff;--muted:#93a1bd;--line:#26334e;--accent:#829cff;--good:#45d6a0;--bad:#ff7185}
+[data-theme=light]{--bg:#f3f6fc;--panel:#fff;--panel2:#f7f9fd;--text:#182238;--muted:#65728b;--line:#dce3ef;--accent:#365fe8;--good:#118b65;--bad:#d83f59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Arial,sans-serif}.app{max-width:1500px;margin:auto;padding:14px}.top,.row,.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.top{padding:5px 0 17px}.brand{display:flex;align-items:center;gap:11px}.logo{background:linear-gradient(130deg,#7897ff,#a084ff);color:#fff;border-radius:13px;padding:9px 15px;font-size:21px;font-weight:900}.brand h1{margin:0;letter-spacing:2px}.brand small{color:var(--muted);font-size:9px;letter-spacing:1.5px}.btn,select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 12px}.btn{cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.primary{background:linear-gradient(120deg,#7897ff,#9b83ff);border:0;color:#fff;font-weight:700}.danger{color:var(--bad)}.hero{margin:5px 0 17px}.hero h2{font-size:clamp(24px,4vw,34px);margin:0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:205px 1fr;gap:13px}.panel,.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.sidebar{padding:10px;height:max-content;position:sticky;top:8px}.nav{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:11px;border-radius:8px;cursor:pointer}.nav.active,.nav:hover{background:var(--panel2);color:var(--text)}.page{display:none}.page.active{display:block}.head{padding:13px;border-bottom:1px solid var(--line)}.body{padding:13px}.grid{display:grid;grid-template-columns:1.5fr .8fr;gap:13px}.stack{display:grid;gap:13px}textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font:13px/1.6 ui-monospace,monospace;resize:vertical}textarea:focus,select:focus,input:focus{outline:2px solid #7897ff66}.code{min-height:350px}
+.code-editor-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.code-editor-tools .btn{padding:6px 9px;font-size:12px}
+.CodeMirror{height:350px;border:1px solid var(--line);border-radius:10px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.CodeMirror-gutters{border-right:1px solid #39445e}
+.CodeMirror-linenumber{color:#8490aa}
+.CodeMirror-activeline-background{background:rgba(120,151,255,.10)}
+.CodeMirror-cursor{border-left:2px solid #a9baff}
+@media(max-width:560px){.CodeMirror{height:300px;font-size:12px}.code-editor-tools .btn{padding:6px 8px}}
+.stdin{min-height:75px}.label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:10px 0 6px}.output{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px;min-height:155px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace}.note{padding:13px;color:var(--muted);font-size:12px}.status{font-size:11px;color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}.chat{display:grid;grid-template-columns:205px 1fr;min-height:600px}.history{padding:11px;border-right:1px solid var(--line);font-size:12px;max-height:650px;overflow:auto}.history button{display:block;width:100%;text-align:left;margin:7px 0;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px;border-radius:8px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}.chatmain{display:flex;flex-direction:column;min-width:0}.messages{padding:15px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto;min-height:380px;max-height:620px}
+.bubble.assistant{white-space:normal}
+.bubble .md-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble .md-code-wrap{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);max-width:100%}
+.bubble .md-code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}
+.bubble .md-copy{padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font-size:11px;cursor:pointer}
+.bubble pre{margin:0;padding:12px;overflow-x:auto;white-space:pre;max-width:100%;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text)}
+.bubble code.inline-code{padding:2px 5px;border-radius:5px;background:var(--bg);font:0.92em ui-monospace,monospace}
+.bubble{padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%}.bubble.user{align-self:flex-end}.bubble.assistant{align-self:flex-start}.bubble img{max-width:100%;max-height:220px;border-radius:8px;display:block;margin-top:7px}.composer{padding:12px;border-top:1px solid var(--line)}.composer textarea{min-height:76px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.tile p{color:var(--muted);font-size:12px}.foot{text-align:center;color:var(--muted);font-size:11px;padding:18px}.learn-detail h3{margin:0 0 8px}.learn-detail pre{white-space:pre-wrap;overflow:auto;background:var(--panel2);padding:11px;border-radius:8px;border:1px solid var(--line)}.learn-detail li{margin:5px 0}.learn-open,.path-open,.challenge-open{margin-top:5px}.learn-done{color:var(--good);font-weight:700}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.settings-grid label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.settings-grid input{width:100%}.thumb{max-width:100%;max-height:150px;border-radius:9px;margin-top:8px}.pill{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--muted)}.chat-actions{display:flex;gap:6px;flex-wrap:wrap}.small{font-size:11px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto}.nav{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr}}@media(max-width:560px){.app{padding:9px}.chat{grid-template-columns:1fr}.history{border-right:0;border-bottom:1px solid var(--line);max-height:150px}.cards{grid-template-columns:1fr 1fr}.code{min-height:280px}.settings-grid{grid-template-columns:1fr}.messages{min-height:300px}}
+
+.voice-status{font-size:11px;color:var(--muted);margin-top:7px;min-height:16px}
+#voiceMic.listening{border-color:var(--good);color:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 18%,transparent)}
+@media(max-width:560px){#voiceLanguage{max-width:105px!important}.composer .row{gap:6px}.composer .btn{font-size:12px;padding:8px}}
+@media(max-width:560px){#graphicsFrame{height:340px!important}}
+/* UNICODE graphics: keep the preview and its drawing surface inside the viewport */
+#graphicsPanel,#graphicsPanel .body,#graphicsStage,#turtleCanvas{width:100%;max-width:100%;min-width:0}
+#graphicsStage{overflow:hidden!important;position:relative}
+#turtleCanvas{overflow:hidden!important;display:flex;align-items:center;justify-content:center}
+#turtleCanvas canvas{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:1/1;margin:0 auto!important}
+#graphicsFrame{display:block;max-width:100%;height:min(75vh,620px)}
+#graphicsStage:fullscreen{width:100vw;height:100vh;max-width:100vw;max-height:100vh;display:flex;align-items:center;justify-content:center}
+#graphicsStage:fullscreen #turtleCanvas{max-height:100vh}
+#graphicsStage:fullscreen #turtleCanvas canvas{width:min(100vw,100vh)!important;max-height:100vh!important}
+\n
+.studio-frame{background:#080d1c;border:1px solid var(--line);border-radius:13px;padding:8px;overflow:hidden}
+#studioCanvas{display:block;width:100%;height:auto;max-height:70vh;border-radius:8px}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dash-stats h2{font-size:25px;margin:6px 0 0}
+.progress-track{height:11px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:10px}
+#dashProgressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#a78bfa);transition:width .25s}
+:root{--accent:#829cff}
+.btn.primary{background:linear-gradient(120deg,var(--accent),#9b83ff)}
+@media(max-width:650px){.dash-stats{grid-template-columns:repeat(2,1fr)}}
+
+
+/* UNICODE Premium multi-accent visual system */
+:root{
+ --accent:#8b7cff;--accent2:#31c8e8;--accent3:#ec78c8;
+ --accent-gradient:linear-gradient(115deg,#8b7cff 0%,#31c8e8 52%,#ec78c8 100%);
+ --glow:0 14px 42px rgba(93,104,220,.14);
+}
+body{
+ background:
+  radial-gradient(ellipse at 8% -8%,rgba(139,124,255,.16),transparent 36%),
+  radial-gradient(ellipse at 94% 8%,rgba(49,200,232,.10),transparent 31%),
+  var(--bg);
+ background-attachment:fixed;
+}
+.app{padding:clamp(10px,2vw,22px)}
+.top{padding:9px 0 19px}
+.logo{
+ background:var(--accent-gradient);box-shadow:0 8px 26px rgba(139,124,255,.28);
+ border:1px solid rgba(255,255,255,.18);letter-spacing:.5px;
+}
+.brand h1{letter-spacing:2.8px;font-weight:850}
+.brand small{letter-spacing:2px}
+.hero{
+ position:relative;padding:23px 24px;border:1px solid rgba(139,124,255,.22);
+ border-radius:20px;overflow:hidden;
+ background:linear-gradient(115deg,rgba(139,124,255,.13),rgba(49,200,232,.07) 55%,rgba(236,120,200,.08));
+ box-shadow:var(--glow);
+}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-55px;top:-105px;background:var(--accent-gradient);filter:blur(65px);opacity:.22;pointer-events:none}
+.hero h2{letter-spacing:-.8px}
+.layout{grid-template-columns:220px minmax(0,1fr);gap:16px}
+.sidebar{
+ background:color-mix(in srgb,var(--panel) 90%,transparent);
+ border-color:color-mix(in srgb,var(--accent) 20%,var(--line));
+ box-shadow:var(--glow);backdrop-filter:blur(16px);
+}
+.nav{font-weight:600;transition:background .18s,color .18s,transform .18s;border:1px solid transparent;margin:2px 0}
+.nav:hover{transform:translateX(2px);background:rgba(139,124,255,.09)}
+.nav.active{
+ color:var(--text);border-color:rgba(139,124,255,.24);
+ background:linear-gradient(100deg,rgba(139,124,255,.19),rgba(49,200,232,.08));
+ box-shadow:inset 3px 0 0 #9a8cff;
+}
+.panel,.tile,.studio-frame{
+ border-radius:17px;border-color:color-mix(in srgb,var(--accent) 17%,var(--line));
+ box-shadow:0 10px 32px rgba(0,0,0,.10);
+}
+.panel{background:color-mix(in srgb,var(--panel) 96%,transparent)}
+.head{padding:15px 17px}
+.body{padding:16px}
+.btn,select,input,textarea{transition:border-color .18s,box-shadow .18s,transform .18s}
+.btn{font-weight:600}
+.btn:hover{border-color:var(--accent);box-shadow:0 5px 18px rgba(139,124,255,.14)}
+.btn.primary,.primary{
+ background:var(--accent-gradient);border:0;color:white;
+ box-shadow:0 7px 20px rgba(139,124,255,.20)
+}
+.btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(49,200,232,.13)}
+.tile{background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel2) 90%,var(--accent) 10%));padding:14px}
+.pill{border:1px solid rgba(49,200,232,.28);background:rgba(49,200,232,.09);color:var(--text);border-radius:999px;padding:4px 10px;font-size:11px}
+.progress-track{background:var(--panel2)}
+#dashProgressBar{background:var(--accent-gradient)}
+.studio-frame{background:#070b18;border:1px solid rgba(49,200,232,.25)}
+.page.active{animation:pageReveal .22s ease-out}
+@keyframes pageReveal{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+[data-theme=light] body{background:radial-gradient(ellipse at 5% 0%,rgba(139,124,255,.10),transparent 35%),radial-gradient(ellipse at 95% 0%,rgba(49,200,232,.09),transparent 30%),var(--bg)}
+[data-theme=light] .sidebar,[data-theme=light] .panel,[data-theme=light] .tile{box-shadow:0 10px 28px rgba(35,52,92,.07)}
+@media(max-width:760px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .sidebar{position:relative;top:auto;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:8px;scrollbar-width:thin}
+ .nav{display:inline-flex;align-items:center;width:auto;flex:0 0 auto;margin:0;padding:9px 12px}
+ .nav.active{box-shadow:inset 0 -3px 0 #9a8cff}
+ .hero{padding:18px}
+}
+
+.hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.hero-tags .pill{font-size:10px;letter-spacing:.2px}
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">U</div><div><h1>UNICODE</h1><small>CODE · LEARN · BUILD</small></div></div>
+ <div><button class="btn" id="theme">☼ Theme</button> <button class="btn" id="export">↓ Export code</button></div>
+</header>
+<div class="hero"><h2>One workspace. Every idea.</h2><div class="muted">Write, run, understand and grow your programming skills.</div></div>
+<div class="layout">
+<aside class="sidebar">
+ <button class="nav" data-page="graphics">🎨 Graphics Studio</button>
+ <button class="nav" data-page="dashboard">▦ Learning Dashboard</button>
+ <button class="nav" data-page="customize">✦ Customize</button>
+ <button class="nav" data-page="ai-coding">⌘ AI Coding Assistant</button>
+ <button class="nav active" data-page="ide">⌘ Code Editor</button>
+ <button class="nav" data-page="ai">✧ UNICODE AI</button>
+ <button class="nav" data-page="convert">⇄ Code Converter</button>
+ <button class="nav" data-page="learn">▤ Learn</button>
+ <button class="nav" data-page="projects">▣ My Projects</button>
+ <button class="nav" data-page="settings">⚙ Settings</button>
+ <button class="nav" data-page="about">ⓘ About</button>
+</aside>
+<main>
+<section class="page active" id="ide">
+ <div class="grid">
+  <div class="panel"><div class="head"><b>Code Editor</b><select id="lang"><option value="c">C</option><option value="cpp">C++</option><option value="java">Java</option><option value="python">Python</option><option value="javascript">JavaScript</option><option value="csharp">C#</option><option value="go">Go</option><option value="rust">Rust</option><option value="php">PHP</option><option value="ruby">Ruby</option><option value="web">HTML / CSS / JS Graphics</option></select></div>
+   <div class="body"><div class="label"><span id="filename">main.c</span><span id="lines">1 line</span></div>
+   <div class="code-editor-tools">
+    <button class="btn" type="button" id="fontDown" title="Decrease editor text size">A−</button>
+    <button class="btn" type="button" id="fontUp" title="Increase editor text size">A+</button>
+    <button class="btn" type="button" id="toggleWrap">Word wrap: Off</button><button class="btn" type="button" id="suggestCode">Suggest</button>
+    <span class="muted small" id="editorMode">Syntax highlighting enabled</span>
+   </div>
+   <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+   <div class="label"><span>Program Input (stdin)</span><span id="stdinHint">If your code uses input(), enter the value here before Run</span></div><textarea class="stdin" id="stdin" placeholder="Example: 25&#10;Enter one value per line, in the same order your program asks for them."></textarea><div class="muted small" style="margin-top:5px">Example: for <code>a = int(input())</code>, type <b>25</b> here. For two inputs, enter each value on a separate line.</div>
+   <div class="row" style="margin-top:9px"><div><button class="btn" id="save">▣ Save locally</button> <button class="btn" id="copy">Copy</button></div><button class="btn primary" id="run">▶ Run code</button></div></div>
+  </div>
+  <div class="stack"><div class="panel"><div class="head"><b>Output Console</b><span class="status" id="status">Ready</span></div><div class="body"><pre class="output" id="output">Choose a language, write code and tap Run code.</pre><button class="btn" type="button" id="aiFixError" style="display:none;margin-top:10px">✦ Fix with UNICODE AI</button><div id="consoleInput" style="display:none;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)"></div><div class="muted small" id="metrics"></div></div></div>
+   <div class="panel" id="graphicsPanel" style="display:none"><div class="head"><b>Graphics Preview</b><div class="row"><button class="btn" type="button" id="graphicsClear">Clear</button><button class="btn" type="button" id="graphicsFull">Full screen</button></div></div><div class="body"><div id="graphicsStage" style="background:#fff;border:1px solid var(--line);border-radius:10px;min-height:300px;height:auto;overflow:hidden"><div id="turtleCanvas" style="min-height:300px;width:100%;display:flex;align-items:center;justify-content:center;color:#64748b;font:14px system-ui">Run a Python Turtle or Web Graphics program to see its visual output here.</div><iframe id="graphicsFrame" title="UNICODE graphics preview" sandbox="allow-scripts" style="display:none;width:100%;height:420px;border:0;background:#fff"></iframe></div><div class="muted small" style="margin-top:7px">Supports Python Turtle (browser-compatible subset), JavaScript Canvas/DOM/SVG graphics, p5.js sketches, and HTML/CSS/JavaScript graphics. Native desktop GUI frameworks are not available in this browser compiler.</div></div></div>
+   <div class="panel note"><b style="color:var(--text)">Compiler</b><p>Uses the public Judge0 community compiler for C, C++, Java, Python, JavaScript, C#, Go, Rust, PHP and Ruby. Availability and limits are controlled by the provider.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="graphics">
+ <div class="panel"><div class="head"><b>🎨 Advanced Graphics Studio</b><span class="pill">Browser graphics lab</span></div>
+  <div class="body">
+   <p class="muted small">Create browser-based visuals with Canvas. Choose a scene, adjust its colours and size, preview it, or send the HTML code to the main editor.</p>
+   <div class="settings-grid">
+    <div><label for="studioScene">Graphics template</label><select id="studioScene" style="width:100%"><option value="orbit">Orbit composition</option><option value="particles">Particle field</option><option value="geometry">Geometric art</option><option value="waves">Neon waves</option></select></div>
+    <div><label for="studioColor">Main colour</label><input type="color" id="studioColor" value="#7c8cff" style="width:100%;height:42px"></div>
+    <div><label for="studioBg">Background colour</label><input type="color" id="studioBg" value="#080d1c" style="width:100%;height:42px"></div>
+    <div><label for="studioSize">Canvas size</label><select id="studioSize" style="width:100%"><option value="640">640 × 420</option><option value="800">800 × 520</option><option value="480">480 × 320</option></select></div>
+   </div>
+   <div class="row" style="justify-content:flex-start;margin:12px 0"><button class="btn primary" id="studioRender">▶ Render graphics</button><button class="btn" id="studioCode">Load HTML code into editor</button><button class="btn" id="studioClear">Clear preview</button></div>
+   <div class="studio-frame"><canvas id="studioCanvas" width="640" height="420" aria-label="Graphics studio preview"></canvas></div>
+   <div class="muted small" id="studioStatus" style="margin-top:8px">Choose a template and render your design.</div>
+  </div>
+ </div>
+</section>
+<section class="page" id="dashboard">
+ <div class="panel"><div class="head"><b>▦ Learning Dashboard</b><span class="pill">Saved on this device</span></div>
+  <div class="body">
+   <div class="dash-stats">
+    <div class="tile"><span class="muted small">Lessons completed</span><h2 id="dashDone">0</h2></div>
+    <div class="tile"><span class="muted small">Total lessons</span><h2 id="dashTotal">6</h2></div>
+    <div class="tile"><span class="muted small">Completion</span><h2 id="dashPercent">0%</h2></div>
+    <div class="tile"><span class="muted small">Learning status</span><h2 id="dashStatus">Start now</h2></div>
+   </div>
+   <div class="tile" style="margin-top:12px"><div class="row"><b>Your learning progress</b><b id="dashProgressText">0%</b></div><div class="progress-track"><div id="dashProgressBar"></div></div><p class="muted small">Complete lessons in the Learn section to update this dashboard.</p></div>
+   <div class="row" style="margin-top:14px;justify-content:flex-start"><button class="btn primary" id="dashGoLearn">Continue learning</button><button class="btn" id="dashReset">Reset lesson progress</button></div>
+   <h3>Suggested next steps</h3><div class="cards">
+    <div class="tile"><b>Learn a concept</b><p>Build a strong foundation with variables, operators, conditions and loops.</p><button class="btn dash-link" data-target="learn">Open Learn</button></div>
+    <div class="tile"><b>Practice coding</b><p>Try a challenge and run your solution in the code editor.</p><button class="btn" id="dashPractice">Try a challenge</button></div>
+    <div class="tile"><b>Ask AI to explain</b><p>Get a beginner-friendly explanation of a programming topic.</p><button class="btn" id="dashAsk">Ask UNICODE AI</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="page" id="customize">
+ <div class="panel"><div class="head"><b>✦ Customization Studio</b><span class="pill">Personal workspace</span></div><div class="body">
+  <h3>Appearance</h3><div class="settings-grid">
+   <div><label for="customTheme">Workspace theme</label><select id="customTheme" style="width:100%"><option value="dark">Midnight Dark</option><option value="light">Clean Light</option></select></div>
+   <div><label for="customAccent">Accent colour</label><input type="color" id="customAccent" value="#829cff" style="width:100%;height:42px"></div>
+   <div><label for="customFont">Editor font size</label><select id="customFont" style="width:100%"><option value="12">Compact · 12px</option><option value="13">Default · 13px</option><option value="14">Comfortable · 14px</option><option value="16">Large · 16px</option><option value="18">Extra large · 18px</option></select></div>
+   <div><label for="customEditorTheme">Editor colour style</label><select id="customEditorTheme" style="width:100%"><option value="dracula">Dracula</option><option value="default">Classic Light</option></select></div>
+  </div>
+  <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn primary" id="applyCustom">Apply preferences</button><button class="btn" id="resetCustom">Reset defaults</button><span id="customStatus" class="muted small"></span></div>
+  <div class="tile" style="margin-top:14px"><b>Preview</b><p class="muted small">Your theme and accent colour apply to the workspace. Editor font and editor theme apply to the code editor.</p><div class="row" style="justify-content:flex-start"><span class="pill">UNICODE</span><button class="btn primary">Sample action</button><span class="muted small">Readable · Responsive · Personal</span></div></div>
+ </div></div>
+</section>
+<section class="page" id="ai-coding">
+ <div class="panel"><div class="head"><b>⌘ AI Coding Assistant</b><span class="pill">Powered by your configured AI</span></div><div class="body">
+  <p class="muted">Choose a coding task. UNICODE AI will help using your existing chat, language selection and API configuration.</p>
+  <div class="settings-grid">
+   <div><label for="codingLanguage">Programming language</label><select id="codingLanguage" style="width:100%"><option>Auto detect</option><option>C</option><option>C++</option><option>Java</option><option>Python</option><option>JavaScript</option><option>HTML/CSS</option><option>C#</option><option>Go</option><option>Rust</option><option>PHP</option><option>Ruby</option></select></div>
+   <div><label for="codingLevel">Explanation level</label><select id="codingLevel" style="width:100%"><option>Beginner friendly</option><option>Intermediate</option><option>Advanced</option></select></div>
+  </div>
+  <div class="cards" style="margin-top:13px">
+   <div class="tile"><b>Generate code</b><p>Create a program from a clear description.</p><button class="btn coding-action" data-task="Generate a complete, well-commented program for this requirement: ">Use</button></div>
+   <div class="tile"><b>Debug my code</b><p>Find errors, explain the cause and suggest a fix.</p><button class="btn coding-action" data-task="Debug the following code. Explain the error and provide the corrected code:\n">Use</button></div>
+   <div class="tile"><b>Explain code</b><p>Understand code line by line in simple language.</p><button class="btn coding-action" data-task="Explain the following code line by line at my selected level:\n">Use</button></div>
+   <div class="tile"><b>Improve code</b><p>Improve readability, structure and efficiency.</p><button class="btn coding-action" data-task="Review and improve this code. Explain the important changes:\n">Use</button></div>
+   <div class="tile"><b>Find output</b><p>Reason through a program and explain its output.</p><button class="btn coding-action" data-task="Trace this program and explain its expected output step by step:\n">Use</button></div>
+   <div class="tile"><b>Project ideas</b><p>Get practical project ideas for your skill level.</p><button class="btn coding-action" data-task="Suggest five practical programming project ideas with features and a beginner-friendly implementation plan.">Use</button></div>
+  </div>
+  <div class="tile" style="margin-top:13px"><label for="codingRequest">Describe your coding task</label><textarea id="codingRequest" rows="4" placeholder="Example: Create a student marks calculator using Python..."></textarea><div class="row" style="justify-content:flex-start;margin-top:9px"><button class="btn primary" id="codingAsk">Continue in UNICODE AI ↗</button><button class="btn" id="codingUseEditor">Use current editor code</button></div></div>
+  <p class="muted small">AI responses may contain mistakes. Review and test generated code before relying on it. Your API key remains configured in Settings on this device.</p>
+ </div></div>
+</section>
+
+<section class="page" id="ai">
+ <div class="panel"><div class="head"><b>✧ UNICODE AI Agent</b><div class="chat-actions"><span class="pill" id="aiState">API key not configured</span><button class="btn" id="newchat">＋ New chat</button></div></div>
+  <div class="chat">
+   <aside class="history"><b>RECENT CHATS</b><div id="historyList"></div><p class="muted small">Chats are saved in this browser on this device.</p></aside>
+   <div class="chatmain"><div class="messages" id="messages"><div class="bubble assistant">Welcome to UNICODE AI. Add your API key in Settings, then ask in Telugu or English.</div></div>
+    <div class="composer"><textarea id="prompt" placeholder="Ask anything in Telugu or English..."></textarea>
+     <div class="row" style="margin-top:8px;justify-content:flex-start">
+      <label class="btn" for="image">＋ Upload image</label><input type="file" id="image" accept="image/*" hidden>
+      <label class="btn" for="camera">◎ Take photo</label><input type="file" id="camera" accept="image/*" capture="environment" hidden>
+      <span class="muted small" id="imageName">No image selected</span>
+      <select id="voiceLanguage" aria-label="Voice language" style="max-width:125px"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option></select>
+      <button class="btn" type="button" id="voiceMic" title="Speak your question">🎤 Speak</button>
+      <button class="btn" type="button" id="voiceRead" title="Read the latest AI answer aloud">🔊 Read answer</button>
+      <button class="btn" type="button" id="voiceStop" title="Stop voice playback">⏹ Stop</button>
+      <button class="btn primary" id="send">Send ↗</button>
+     </div><img id="imagePreview" class="thumb" alt="Selected image preview" hidden>
+     <div class="voice-status" id="voiceStatus" aria-live="polite">Voice assistant ready. Microphone support depends on your browser.</div>
+     <div class="muted small" style="margin-top:6px">Image is sent to your selected AI provider only when you press Send.</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="page" id="convert"><div class="panel"><div class="head"><b>AI Code Converter</b><span class="pill">Uses your AI API key</span></div><div class="body">
+ <div class="row"><select id="from"><option>Python</option><option>C</option><option>C++</option><option>Java</option><option>JavaScript</option></select> → <select id="to"><option>Java</option><option>Python</option><option>C</option><option>C++</option><option>JavaScript</option></select></div>
+ <div class="label">Source code</div><textarea id="source" style="min-height:170px">print("Hello, UNICODE!")</textarea><button class="btn primary" id="convert" style="margin:10px 0">Convert code</button>
+ <div class="label">Converted code</div><textarea id="converted" style="min-height:170px" readonly placeholder="Converted code will appear here."></textarea><div id="convertStatus" class="muted small"></div>
+ </div></div></section>
+<section class="page" id="learn">
+ <div class="panel">
+  <div class="head"><b>UNICODE Learning Hub</b><span class="pill" id="learnProgress">0 lessons completed</span></div>
+  <div class="body">
+   <h3 style="margin:0 0 5px">Programming Basics</h3>
+   <p class="muted small">Learn core concepts with short explanations and examples. Open a topic, study it, then mark it complete.</p>
+   <div class="cards" id="basicsGrid">
+    <div class="tile"><b>1. Variables & Data Types</b><p>Store information using integers, decimals, text and Boolean values.</p><button class="btn learn-open" data-lesson="variables">Open lesson</button></div>
+    <div class="tile"><b>2. Operators</b><p>Arithmetic, comparison and logical operators.</p><button class="btn learn-open" data-lesson="operators">Open lesson</button></div>
+    <div class="tile"><b>3. Conditions</b><p>Make decisions with if, else-if and else.</p><button class="btn learn-open" data-lesson="conditions">Open lesson</button></div>
+    <div class="tile"><b>4. Loops</b><p>Repeat instructions using for and while loops.</p><button class="btn learn-open" data-lesson="loops">Open lesson</button></div>
+    <div class="tile"><b>5. Functions</b><p>Organize reusable code with parameters and return values.</p><button class="btn learn-open" data-lesson="functions">Open lesson</button></div>
+    <div class="tile"><b>6. Arrays & Strings</b><p>Work with collections of values and text.</p><button class="btn learn-open" data-lesson="arrays">Open lesson</button></div>
+   </div>
+   <div id="lessonDetail" class="tile" style="display:none;margin-top:12px"></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+   <h3 style="margin:0 0 5px">Language Paths</h3>
+   <p class="muted small">Choose a language and follow its beginner-to-intermediate learning sequence.</p>
+   <div class="cards" id="languageGrid">
+    <div class="tile"><b>Python</b><p>Syntax → variables → conditions → loops → functions → lists → mini projects</p><button class="btn path-open" data-path="Python">View path</button></div>
+    <div class="tile"><b>C</b><p>Structure → data types → operators → decisions → loops → arrays → functions</p><button class="btn path-open" data-path="C">View path</button></div>
+    <div class="tile"><b>C++</b><p>Basics → control flow → functions → arrays → classes → objects → STL basics</p><button class="btn path-open" data-path="C++">View path</button></div>
+    <div class="tile"><b>Java</b><p>Syntax → types → conditions → loops → methods → classes → inheritance</p><button class="btn path-open" data-path="Java">View path</button></div>
+    <div class="tile"><b>JavaScript</b><p>Syntax → variables → functions → arrays → objects → DOM basics → async basics</p><button class="btn path-open" data-path="JavaScript">View path</button></div>
+   </div>
+   <div id="pathDetail" class="tile" style="display:none;margin-top:12px"></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+   <h3 style="margin:0 0 5px">Practice Challenges</h3>
+   <p class="muted small">Try these beginner exercises. Use “Open in editor” to load a starter program into the Code Editor.</p>
+   <div class="cards">
+    <div class="tile"><span class="pill">Beginner · 1</span><b>Even or Odd</b><p>Read an integer and print whether it is even or odd.</p><button class="btn challenge-open" data-challenge="even">Open in editor</button></div>
+    <div class="tile"><span class="pill">Beginner · 2</span><b>Largest of Two</b><p>Read two numbers and display the larger number.</p><button class="btn challenge-open" data-challenge="largest">Open in editor</button></div>
+    <div class="tile"><span class="pill">Beginner · 3</span><b>Sum from 1 to N</b><p>Read N and calculate the sum of numbers from 1 through N.</p><button class="btn challenge-open" data-challenge="sum">Open in editor</button></div>
+    <div class="tile"><span class="pill">Beginner · 4</span><b>Multiplication Table</b><p>Read a number and print its first ten multiples.</p><button class="btn challenge-open" data-challenge="table">Open in editor</button></div>
+   </div>
+   <p class="note">Your lesson completion is saved in this browser on this device.</p>
+  </div>
+ </div>
+</section>
+<section class="page" id="projects"><div class="panel"><div class="head"><b>My Projects</b><button class="btn" id="refresh">Refresh</button></div><div class="body"><div id="projectlist" class="muted">No saved projects yet.</div><p class="muted small">Saved code is local to this browser and device.</p></div></div></section>
+<section class="page" id="settings"><div class="panel"><div class="head"><b>UNICODE Settings</b><span class="pill">Private configuration</span></div><div class="body">
+ <p class="muted">Enter a Gemini API key for this device, or use the shared UNICODE server connection when configured. A key entered here is saved only in this browser. To use one key across phones and laptops, configure the key securely on the shared server.</p>
+ <div class="settings-grid">
+  <div style="grid-column:1/-1"><label for="apiKey">Google Gemini API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your Gemini API key"></div>
+  <div><label for="modelName">Gemini Model</label><input id="modelName" placeholder="gemini-3.5-flash-lite"></div>
+  <div><label for="userName">Display name (optional)</label><input id="userName" placeholder="Your name"></div>
+ </div>
+ <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn primary" id="saveSettings">Save settings</button><button class="btn" id="testBackend">Test AI</button><span id="backendStatus" class="muted small">Not tested</span></div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <b>Chat and memory controls</b><p class="muted small">Conversation history is stored locally in this browser. Delete individual chats from the history list or clear all local chats below. This is not cloud sync.</p>
+ <div class="row" style="justify-content:flex-start"><button class="btn danger" id="clearChats">Delete all local chats</button><label class="btn"><input type="checkbox" id="temporaryChat" style="width:auto;vertical-align:middle"> Temporary chat (don't save)</label></div>
+ </div></div></section>
+<section class="page" id="about"><div class="panel body"><h2>About UNICODE</h2><p>A programming workspace combining a multi-language editor, AI assistant, code converter, learning tools and personal projects.</p><p class="muted">This HTML file provides the browser interface, local chat persistence, image selection/camera capture, and code execution integration. AI replies, image understanding and code conversion use the API key configured in Settings. The key is stored locally in this browser; use a secure backend before publishing this site publicly.</p></div></section>
+</main></div>
+<div class="foot">UNICODE · One platform for your programming journey</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/rust/rust.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/ruby/ruby.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/anyword-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/display/placeholder.min.js"></script>
+
+<script>
+/* UNICODE shared AI connection.
+   After the backend is deployed, set backendUrl to its HTTPS service URL.
+   Gemini API key stays ONLY in the backend host's environment variables. */
+window.UNICODE_AI_CONFIG = window.UNICODE_AI_CONFIG || {
+  backendUrl: "",
+  accessToken: ""
+};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const samples={c:'#include <stdio.h>\nint main(void) {\n    printf("Hello, UNICODE!\\n");\n    return 0;\n}',cpp:'#include <iostream>\nusing namespace std;\nint main() { cout << "Hello, UNICODE!" << endl; return 0; }',java:'public class Main { public static void main(String[] args) { System.out.println("Hello, UNICODE!"); } }',python:'print("Hello, UNICODE!")',javascript:'console.log("Hello, UNICODE!");',csharp:'using System; class Program { static void Main() { Console.WriteLine("Hello, UNICODE!"); } }',go:'package main\nimport "fmt"\nfunc main() { fmt.Println("Hello, UNICODE!") }',rust:'fn main() { println!("Hello, UNICODE!"); }',php:'<?php echo "Hello, UNICODE!\\n"; ?>',ruby:'puts "Hello, UNICODE!"'};
+samples.web='<!doctype html>\\n<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#101827;font-family:system-ui}svg{max-width:95%;height:auto}</style></head><body><svg viewBox="0 0 600 400" width="600" height="400" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="400" rx="24" fill="#101827"/><text x="300" y="210" fill="#ff477e" font-size="42" font-weight="bold" text-anchor="middle">Hello, UNICODE!</text></svg></body></html>';
+const cfg={c:[50,'main.c'],cpp:[54,'main.cpp'],java:[62,'Main.java'],python:[71,'main.py'],javascript:[63,'main.js'],csharp:[51,'Program.cs'],go:[60,'main.go'],rust:[73,'main.rs'],php:[68,'main.php'],ruby:[72,'main.rb'],web:[0,'index.html']};
+let current='c',busy=false,selectedImage=null,activeChatId=null,chats=[],pendingConsoleTranscript='';
+let codeEditor=null,editorFontSize=13,editorWrap=false;
+function status(s,k=''){$('status').textContent=s;$('status').className='status '+k}
+function editorValue(){return codeEditor?codeEditor.getValue():$('code').value}
+function setEditorValue(value){if(codeEditor)codeEditor.setValue(value);$('code').value=value;lines()}
+function editorModeFor(language){return ({c:'text/x-csrc',cpp:'text/x-c++src',java:'text/x-java',python:'python',javascript:'javascript',csharp:'text/x-csharp',go:'text/x-go',rust:'rust',php:'application/x-httpd-php',ruby:'ruby',web:'htmlmixed'})[language]||'javascript'}
+function updateEditorMode(){if(codeEditor)codeEditor.setOption('mode',editorModeFor(current));$('editorMode').textContent='Mode: '+(current==='web'?'HTML / CSS / JS':current.toUpperCase())+' · Syntax highlighting'}
+function lines(){let n=editorValue().split('\n').length;$('lines').textContent=n+' line'+(n===1?'':'s')}
+function lang(){current=$('lang').value;$('filename').textContent=cfg[current][1];setEditorValue(samples[current]);$('stdin').value='';$('consoleInput').style.display='none';updateEditorMode();$('output').textContent='Ready to run '+current+'.';status('Ready')}
+function navigate(page){document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page))}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));
+$('lang').onchange=lang;$('code').oninput=lines;
+$('theme').onclick=()=>{let t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('unicode-theme',t)};
+if(localStorage.getItem('unicode-theme'))document.documentElement.dataset.theme=localStorage.getItem('unicode-theme');
+$('save').onclick=()=>{localStorage.setItem('unicode-'+current,JSON.stringify({code:editorValue(),stdin:$('stdin').value}));status('Saved on this device','good');projects()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(editorValue());status('Copied','good')}catch(e){if(codeEditor){codeEditor.focus();codeEditor.execCommand('selectAll')}else{$('code').select()}status('Select and copy manually')}};
+$('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([editorValue()],{type:'text/plain'}));a.href=u;a.download=cfg[current][1];a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+function programNeedsInput(code,language){
+ const patterns={
+  python:/\binput\s*\(/,
+  c:/\b(scanf|getchar|fgets)\s*\(/,
+  cpp:/\b(cin\s*>>|getline\s*\()/,
+  java:/\b(nextInt|nextLine|nextDouble|nextFloat|nextLong|next)\s*\(/,
+  javascript:/\b(prompt|readline)\s*\(/,
+  csharp:/\bConsole\.ReadLine\s*\(/,
+  go:/\bfmt\.(Scan|Scanln|Scanf)\s*\(/,
+  rust:/\bread_line\s*\(/,
+  php:/\bfgets\s*\(\s*STDIN/,
+  ruby:/\b(gets|readline)\b/
+ };
+ return (patterns[language]||/\binput\s*\(/).test(code);
+}
+$('stdin').addEventListener('input',()=>{
+ $('stdinHint').textContent=$('stdin').value.trim()?'Input values ready':'If your code uses input(), enter the value here before Run';
+});
+function getProgramPrompts(source,language){
+ const prompts=[];
+ const add=(value)=>{const clean=String(value||'').replace(/\\n/g,'').trim();if(clean)prompts.push(clean)};
+ let m;
+ if(language==='python'){
+   const re=/\binput\s*\(\s*(['"])(.*?)\1\s*\)/gs;
+   while((m=re.exec(source)))add(m[2]);
+ }else if(language==='c' || language==='cpp'){
+   const re=language==='c'?/printf\s*\(\s*(['"])(.*?)\1\s*\)\s*;[\s\S]{0,180}?\b(?:scanf|getchar|fgets)\s*\(/g:/(?:cout\s*<<\s*(['"])(.*?)\1[\s\S]{0,100}?\bcin\s*>>|cout\s*<<\s*(['"])(.*?)\3[\s\S]{0,100}?\bgetline\s*\()/g;
+   while((m=re.exec(source)))add(m[2]||m[3]);
+ }else if(language==='java'){
+   const re=/(?:System\.out\.(?:print|printf)\s*\(\s*(['"])(.*?)\1\s*\)\s*;)[\s\S]{0,180}?\.(?:nextInt|nextLine|nextDouble|nextFloat|nextLong|next)\s*\(/g;
+   while((m=re.exec(source)))add(m[2]);
+ }else if(language==='csharp'){
+   const re=/Console\.Write(?:Line)?\s*\(\s*(['"])(.*?)\1\s*\)\s*;[\s\S]{0,180}?Console\.ReadLine\s*\(/g;
+   while((m=re.exec(source)))add(m[2]);
+ }else if(language==='javascript'){
+   const re=/prompt\s*\(\s*(['"])(.*?)\1\s*\)/g;
+   while((m=re.exec(source)))add(m[2]);
+ }else if(language==='go'){
+   const re=/fmt\.Print(?:ln|f)?\s*\(\s*(['"])(.*?)\1\s*\)[\s\S]{0,180}?fmt\.(?:Scan|Scanln|Scanf)\s*\(/g;
+   while((m=re.exec(source)))add(m[2]);
+ }else if(language==='php'){
+   const re=/echo\s+(['"])(.*?)\1\s*;[\s\S]{0,180}?fgets\s*\(\s*STDIN/g;
+   while((m=re.exec(source)))add(m[2]);
+ }else if(language==='ruby'){
+   const re=/puts\s+(['"])(.*?)\1\s*;?[\s\S]{0,120}?\b(?:gets|readline)\b/g;
+   while((m=re.exec(source)))add(m[2]);
+ }else if(language==='rust'){
+   const re=/print(?:ln)?!\s*\(\s*(['"])(.*?)\1\s*\)[\s\S]{0,180}?read_line\s*\(/g;
+   while((m=re.exec(source)))add(m[2]);
+ }
+ return prompts;
+}
+function askForConsoleInput(source){
+ const host=$('consoleInput');host.innerHTML='';host.style.display='block';
+ const prompts=getProgramPrompts(source,current);
+ const title=document.createElement('div');title.style.fontWeight='700';title.style.marginBottom='8px';title.textContent='Program is asking for input';host.appendChild(title);
+ const fields=[];
+ const count=Math.max(prompts.length,1);
+ for(let i=0;i<count;i++){
+   const label=document.createElement('label');label.style.display='block';label.style.margin='9px 0 5px';label.style.color='var(--text)';
+   label.textContent=prompts[i]||('Input '+(i+1)+':');
+   const field=document.createElement('input');field.type='text';field.className='console-value';field.placeholder='Enter value '+(i+1);field.style.width='100%';field.style.padding='11px';field.style.background='var(--panel2)';field.style.color='var(--text)';field.style.border='1px solid var(--line)';field.style.borderRadius='8px';
+   host.append(label,field);fields.push(field);
+ }
+ const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px';
+ const submit=document.createElement('button');submit.className='btn primary';submit.type='button';submit.textContent='Submit input & Run';
+ const hint=document.createElement('span');hint.className='muted small';hint.textContent='Values will be sent in order to the program.';
+ submit.addEventListener('click',()=>{
+   if(fields.some(f=>!f.value.trim())){const empty=fields.find(f=>!f.value.trim());empty.focus();return;}
+   const values=fields.map(f=>f.value);
+   $('stdin').value=values.join('\n');$('stdinHint').textContent='Input values ready';
+   pendingConsoleTranscript=prompts.map((p,i)=>p+' '+values[i]).join('\n');
+   host.style.display='none';run();
+ });
+ actions.append(submit,hint);host.appendChild(actions);fields[0].focus();
+}
+
+function showGraphicsPanel(){
+ const panel=$('graphicsPanel');
+ if(panel) panel.style.display='block';
+}
+function showGraphicsFrame(content){
+ showGraphicsPanel();
+ const frame=$('graphicsFrame'), turtle=$('turtleCanvas');
+ turtle.style.display='none';frame.style.display='block';frame.srcdoc=content;
+}
+function clearGraphics(){
+ const panel=$('graphicsPanel');
+ if(panel) panel.style.display='none';
+ const frame=$('graphicsFrame'), turtle=$('turtleCanvas');
+ frame.srcdoc='';frame.style.display='none';turtle.style.display='flex';
+ turtle.textContent='Run a Python Turtle or Web Graphics program to see its visual output here.';
+}
+$('graphicsClear').onclick=clearGraphics;
+$('graphicsFull').onclick=()=>{const target=$('graphicsStage');if(target.requestFullscreen)target.requestFullscreen();};
+async function loadScriptOnce(url,id){
+ if(document.getElementById(id))return;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src=url;script.id=id;
+  script.onload=resolve;script.onerror=()=>reject(Error('Could not load graphics runtime. Check internet connection.'));
+  document.head.appendChild(script);
+ });
+}
+function decorateTurtleCanvas(source,target,canvas){
+ // Skulpt's browser Turtle supports core pen movement, but some Screen and
+ // multi-turtle decoration calls are incomplete. Apply the common visual
+ // Screen settings as a presentation layer without changing the Python code.
+ const bgMatch=source.match(/\.\s*bgcolor\s*\(\s*(['"])(.*?)\1\s*\)/i);
+ const bg=bgMatch?bgMatch[2]:null;
+ if(bg){
+  target.style.background=bg;
+  canvas.style.background=bg;
+ }
+ target.style.position='relative';
+ const old=target.querySelector('.unicode-turtle-overlay');
+ if(old)old.remove();
+ const overlay=document.createElement('div');
+ overlay.className='unicode-turtle-overlay';
+ overlay.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+ target.appendChild(overlay);
+
+ // Render simple Turtle write("...") calls as scalable canvas overlays.
+ const writes=[...source.matchAll(/\.write\s*\(\s*(['"])(.*?)\1/gs)];
+ writes.forEach((m,i)=>{
+  const el=document.createElement('div');
+  el.textContent=m[2];
+  const before=source.slice(0,m.index);
+  const gotos=[...before.matchAll(/\.goto\s*\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g)];
+  const y=gotos.length?Number(gotos[gotos.length-1][2]):(i===0?220:-220);
+  const top=Math.max(3,Math.min(94,((360-y)/720)*100));
+  el.style.cssText='position:absolute;left:50%;top:'+top+'%;transform:translate(-50%,-50%);font:bold clamp(12px,3vw,25px) Arial,sans-serif;text-align:center;color:#00eaff;text-shadow:0 0 8px #00eaff,0 0 16px #8b5cf6;white-space:nowrap;max-width:95%;overflow:hidden';
+  overlay.appendChild(el);
+ });
+
+ // A lightweight star-field fallback for common math-based Turtle dot loops.
+ if(/\.dot\s*\(/.test(source) && /math\.(?:sin|cos)/.test(source)){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 720 720');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+  for(let i=0;i<36;i++){
+   const angle=(i/36)*Math.PI*2;
+   const circle=document.createElementNS(svgNS,'circle');
+   circle.setAttribute('cx',String(360+Math.cos(angle)*285));
+   circle.setAttribute('cy',String(360+Math.sin(angle)*285));
+   circle.setAttribute('r',i%4===0?'4':'2.5');
+   circle.setAttribute('fill',i%2===0?'#00eaff':'#a78bfa');
+   circle.setAttribute('opacity','0.9');
+   svg.appendChild(circle);
+  }
+  overlay.appendChild(svg);
+ }
+}
+async function runPythonTurtle(source){
+ showGraphicsPanel();
+ const frame=$('graphicsFrame');
+ frame.style.display='none';frame.srcdoc='';
+ const target=$('turtleCanvas');
+ const stage=$('graphicsStage');
+ target.style.display='flex';
+ target.style.width='100%';
+ target.style.maxWidth='100%';
+ target.style.minWidth='0';
+ target.style.minHeight='0';
+ target.style.height='auto';
+ target.style.padding='0';
+ target.style.overflow='hidden';
+ target.style.background='#080018';
+ target.innerHTML='<div style="padding:18px;text-align:center;color:#64748b;font:14px system-ui">Preparing Python Turtle graphics…</div>';
+ stage.style.width='100%';
+ stage.style.maxWidth='100%';
+ stage.style.minWidth='0';
+ stage.style.overflow='hidden';
+ status('Preparing Python graphics…');
+ try{
+  await loadScriptOnce('https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js','unicode-skulpt');
+  await loadScriptOnce('https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js','unicode-skulpt-stdlib');
+  target.innerHTML='';
+  /*
+   * Keep a roomy, fixed logical Turtle coordinate plane. CSS scales the
+   * resulting canvas down to the available phone width. Measuring the
+   * narrow parent and using that as Turtle's coordinate size caused
+   * otherwise valid drawings to be clipped at the edges.
+   */
+  const logicalSize=720;
+  Sk.TurtleGraphics={target:'turtleCanvas',width:logicalSize,height:logicalSize};
+  let output='';
+  Sk.configure({output:text=>{output+=text;},read:name=>{
+   if(!Sk.builtinFiles||!Sk.builtinFiles.files[name])throw 'File not found: '+name;
+   return Sk.builtinFiles.files[name];
+  },__future__:Sk.python3});
+  await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,source,true));
+  const canvas=target.querySelector('canvas');
+  if(canvas){
+   canvas.style.display='block';
+   canvas.style.width='100%';
+   canvas.style.maxWidth='100%';
+   canvas.style.height='auto';
+   canvas.style.aspectRatio='1 / 1';
+   canvas.style.margin='0 auto';
+   canvas.style.objectFit='contain';
+   canvas.style.background='transparent';
+   decorateTurtleCanvas(source,target,canvas);
+  }
+  $('output').textContent=output||'Python Turtle graphics completed. See Graphics Preview.';
+  status('Graphics completed','good');
+ }catch(error){
+  target.innerHTML='<div style="padding:14px;color:#b42318;white-space:pre-wrap;font:13px/1.5 system-ui">Graphics error: '+String(error&&error.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>';
+  $('output').textContent='Python Turtle graphics error: '+(error&&error.message||error);
+  window.UNICODE_LAST_ERROR={language:'python',source:source,error:String(error&&error.message||error)};
+  $('aiFixError').style.display='inline-flex';
+  status('Graphics error','bad');
+ }
+}
+window.addEventListener('message',function(event){
+ const data=event.data;
+ if(!data||data.type!=='UNICODE_RUNTIME_ERROR')return;
+ const frame=$('graphicsFrame');
+ if(event.source!==frame.contentWindow)return;
+ const lang=current==='web'?'web':current;
+ showAiRepair(lang,editorValue(),String(data.message||'Browser graphics runtime error'));
+ $('output').textContent=String(data.message||'Browser graphics runtime error');
+ status('Graphics runtime error','bad');
+});
+function runWebGraphics(source){
+ const monitor='<script>window.onerror=function(m,s,l){parent.postMessage({type:"UNICODE_RUNTIME_ERROR",message:"HTML/JavaScript runtime error: "+m+" (line "+l+")"},"*");};window.addEventListener("unhandledrejection",function(e){parent.postMessage({type:"UNICODE_RUNTIME_ERROR",message:"HTML/JavaScript runtime error: "+(e.reason&&e.reason.message||e.reason)},"*");});<\\/script>';
+ let doc=/<html[\\s>]/i.test(source)?source:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+source+'</body></html>';
+ if(/<head[\\s>]/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,'<head$1>'+monitor);
+ else doc=monitor+doc;
+ $('graphicsFrame').style.height='min(75vh,620px)';
+ showGraphicsFrame(doc);$('output').textContent='Web graphics rendered in the Graphics Preview.';
+ status('Graphics running','good');
+}
+function isJavaScriptGraphicsCode(source){
+ // Browser-only APIs must run in the iframe, not Judge0's Node.js environment.
+ return /\b(document\.|window\.|HTMLElement\b|createElement\s*\(|createElementNS\s*\(|getContext\s*\(|requestAnimationFrame\s*\(|\bnew\s+Image\s*\(|\bSVGElement\b)/i.test(source)
+   || /\bcreateCanvas\s*\(|\bnew\s+p5\s*\(/i.test(source)
+   || /<svg[\s>]/i.test(source);
+}
+function runJavaScriptGraphics(source){
+ $('graphicsFrame').style.height='min(75vh,620px)';
+ // Prevent source text from prematurely closing the wrapper's script element.
+ const safeSource=source.replace(/<\/script/gi,'<\\/script');
+ const wantsP5=/\bcreateCanvas\s*\(|\bnew\s+p5\s*\(/i.test(source);
+ const p5Loader=wantsP5?'<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"><\/script>':'';
+ const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+  +'html,body{margin:0;min-height:100%;width:100%;background:#080018;color:#eef2ff;font-family:system-ui,Arial,sans-serif}'
+  +'body{min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:auto}'
+  +'canvas,svg,img,video{max-width:100%;height:auto}canvas{display:block}'
+  +'#unicode-runtime-error{position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;padding:10px;border:1px solid #ff7185;border-radius:8px;background:#260d19;color:#ffdbe2;white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;display:none}'
+  +'</style></head><body><div id="unicode-runtime-error"></div>'+p5Loader
+  +'<script>window.onerror=function(message,source,line){var msg="Graphics runtime error: "+message+" (line "+line+")";var box=document.getElementById("unicode-runtime-error");if(box){box.style.display="block";box.textContent=msg;}parent.postMessage({type:"UNICODE_RUNTIME_ERROR",message:msg},"*");};window.addEventListener("unhandledrejection",function(event){var msg="Graphics runtime error: "+(event.reason&&event.reason.message||event.reason);var box=document.getElementById("unicode-runtime-error");if(box){box.style.display="block";box.textContent=msg;}parent.postMessage({type:"UNICODE_RUNTIME_ERROR",message:msg},"*");});<\/script>'
+  +'<script>'+safeSource+'<\/script></body></html>';
+ showGraphicsFrame(doc);
+ $('output').textContent=wantsP5?'JavaScript graphics are running in the browser preview with p5.js.':'JavaScript browser graphics are running in the Graphics Preview.';
+ status('Graphics running','good');
+}
+
+async function run(){
+ $('aiFixError').style.display='none';window.UNICODE_LAST_ERROR=null;
+ if(busy)return;
+ busy=true;$('run').disabled=true;$('run').textContent='Running…';
+ $('metrics').textContent='';
+ const source=editorValue();
+ const unsupported=current==='python'?unsupportedPythonGraphics(source):null;
+ if(unsupported){
+  const message=unsupported.name+' is not available in UNICODE\'s browser Python runtime / Judge0 environment. Desktop GUI windows and these external graphics packages cannot run here. Tap “Fix with UNICODE AI” to convert this program into a browser-based HTML/CSS/JavaScript version.';
+  $('output').textContent=message;
+  showAiRepair('python',source,message);
+  status('Unsupported Python library','bad');
+  busy=false;$('run').disabled=false;$('run').textContent='▶ Run code';
+  return;
+ }
+ const inputText=$('stdin').value;
+ if(programNeedsInput(source,current) && !inputText.trim()){
+   $('output').textContent='Input required';
+   status('Waiting for input','bad');
+   askForConsoleInput(source);
+   busy=false;$('run').disabled=false;$('run').textContent='▶ Run code';
+   return;
+ }
+ $('consoleInput').style.display='none';
+ $('stdin').value='';
+ $('output').textContent=(pendingConsoleTranscript?pendingConsoleTranscript+'\n':'')+'Running program…';status('Executing');
+ try{
+
+   if(current==='web'){runWebGraphics(source);pendingConsoleTranscript='';return;}
+   if(current==='python' && /(?:^|\n)\s*(?:import\s+turtle\b|from\s+turtle\s+import\b)/m.test(source)){
+     await runPythonTurtle(source);pendingConsoleTranscript='';return;
+   }
+   if(current==='javascript' && isJavaScriptGraphicsCode(source)){
+     runJavaScriptGraphics(source);pendingConsoleTranscript='';return;
+   }
+   // Hide any previous preview when a normal console program is run.
+   clearGraphics();
+   const endpoint='https://ce.judge0.com';
+   const submit=await fetch(endpoint+'/submissions?base64_encoded=false&wait=false',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','Accept':'application/json'},
+     body:JSON.stringify({
+       source_code:source,
+       language_id:cfg[current][0],
+       stdin:inputText,
+       cpu_time_limit:5,
+       wall_time_limit:10,
+       memory_limit:128000
+     })
+   });
+   if(!submit.ok){
+     const detail=await submit.text().catch(()=> '');
+     throw Error('Compiler submission failed (HTTP '+submit.status+'). '+detail.slice(0,300));
+   }
+   const job=await submit.json();
+   if(!job.token)throw Error('Compiler did not return an execution token.');
+   let result=null, lastPollError='';
+   for(let i=0;i<60;i++){
+     await new Promise(resolve=>setTimeout(resolve,1000));
+     let poll;
+     try{
+       poll=await fetch(endpoint+'/submissions/'+encodeURIComponent(job.token)+'?base64_encoded=false',{
+         method:'GET',headers:{'Accept':'application/json'},cache:'no-store'
+       });
+     }catch(networkError){
+       lastPollError='Network/CORS error while checking the result: '+networkError.message;
+       if(i<59)continue;
+       throw Error(lastPollError);
+     }
+     if(!poll.ok){
+       const detail=await poll.text().catch(()=> '');
+       lastPollError='Result check failed (HTTP '+poll.status+'). '+detail.slice(0,250);
+       // Public Judge0 instances can briefly rate-limit polling. Retry transient responses.
+       if([408,425,429,500,502,503,504].includes(poll.status) && i<59){
+         await new Promise(resolve=>setTimeout(resolve,Math.min(5000,1000*(1+Math.floor(i/3)))));
+         continue;
+       }
+       throw Error(lastPollError);
+     }
+     result=await poll.json();
+     if(result.status && result.status.id>2)break;
+   }
+   if(!result?.status || result.status.id<=2){
+     throw Error('Execution is still processing or timed out. Please run again.');
+   }
+   const output=[result.stdout,result.compile_output,result.stderr,result.message].filter(Boolean).join('\n');
+   $('output').textContent=(pendingConsoleTranscript?pendingConsoleTranscript+'\n':'')+(output || 'Finished: '+result.status.description+'. No output.');
+   pendingConsoleTranscript='';
+   status(result.status.description,result.status.id===3?'good':'bad');
+   if(result.status.id!==3){
+    showAiRepair(current,source,output||result.status.description||'Program execution failed');
+   }else{$('aiFixError').style.display='none';}
+   $('metrics').textContent=[
+     result.time?'Time: '+result.time+' s':'',
+     result.memory?'Memory: '+result.memory+' KB':''
+   ].filter(Boolean).join(' · ');
+ }catch(error){
+   $('output').textContent=(pendingConsoleTranscript?pendingConsoleTranscript+'\n':'')+'Execution failed: '+error.message+
+     '\n\nThis is a compiler-service/network response, not necessarily an error in your program. Please try again shortly. If it continues, the public Judge0 service may be rate-limiting requests.';
+   showAiRepair(current,source,'Execution request failed: '+(error&&error.message||error)+'. Check whether this is a code error or a temporary compiler/network failure.');
+   status('Execution service error','bad');
+ }finally{
+   busy=false;$('run').disabled=false;$('run').textContent='▶ Run code';
+ }
+}
+$('run').onclick=run;
+
+function loadSettings(){
+ const s=JSON.parse(localStorage.getItem('unicode-settings')||'{}');
+ $('apiKey').value=s.apiKey||'';
+ $('modelName').value=s.modelName||'gemini-3.5-flash-lite';
+ $('userName').value=s.userName||'';
+ updateAiState();
+}
+function settings(){return JSON.parse(localStorage.getItem('unicode-settings')||'{}')}
+function base(){return (settings().apiBase||'https://api.openai.com/v1').replace(/\/+$/,'')}
+function updateAiState(){
+ const cfg=window.UNICODE_AI_CONFIG||{}, s=settings();
+ $('aiState').textContent=cfg.backendUrl?'Shared UNICODE AI':(s.apiKey?'Gemini key saved on this device':'Gemini API key not configured');
+}
+function saveAiSettings(){
+ const old=settings();
+ const s={
+  apiKey:$('apiKey').value.trim()||old.apiKey||'',
+  modelName:$('modelName').value.trim()||'gemini-3.5-flash-lite',
+  userName:$('userName').value.trim()
+ };
+ localStorage.setItem('unicode-settings',JSON.stringify(s));
+ $('backendStatus').textContent=s.apiKey?'Settings saved on this device. Key is not synced to other devices.':'Preferences saved. Enter a Gemini API key to enable local AI.';
+ $('backendStatus').className=s.apiKey?'good small':'muted small';
+ updateAiState();
+}
+$('saveSettings').onclick=saveAiSettings;
+async function aiRequest(messages, imageData=null){
+ const s=settings(), cfg=window.UNICODE_AI_CONFIG||{};
+ const backendUrl=String(cfg.backendUrl||'').trim().replace(/\/+$/,'');
+ const model=s.modelName||'gemini-3.5-flash-lite';
+ const contents=messages.map((m,i)=>{
+  const platformGuide = `You are the programming assistant inside UNICODE, a browser-based coding platform.
+Be technically accurate. Do not claim a program is supported unless it matches these exact execution routes:
+- C, C++, Java, C#, Go, Rust, PHP and Ruby: run as console programs through the Judge0 community compiler. They do NOT have desktop GUI windows.
+- Python console programs: run through Judge0. Python Turtle programs that import turtle or from turtle import ... are routed to the browser Skulpt Turtle runtime. Use beginner-friendly, commonly supported Turtle commands such as forward, backward, left, right, circle, penup, pendown, goto, setheading, pencolor, fillcolor, begin_fill, end_fill, pensize, speed and bgcolor. IMPORTANT: Never use Processing/p5-style Python setup() or draw() lifecycle functions. Do not call setup() or draw() unless you explicitly define those Python functions yourself. For Python Turtle, write ordinary sequential top-level turtle commands after importing turtle or from turtle import *. Do not mix Python Turtle with JavaScript or p5.js syntax, and do not use animation loops. Avoid external Python packages, tkinter, pygame, matplotlib, OpenGL and other desktop graphics libraries because they are not integrated here. Treat these as hard unsupported imports, not optional suggestions. If the user asks for a Tkinter/desktop window, do NOT output Python Tkinter code: explain briefly that desktop GUI windows cannot run in this browser compiler, and instead provide a complete standalone HTML/CSS/JavaScript browser equivalent in a \`\`\`html code block. For Python drawing, use Turtle only when the code uses the supported turtle module. For charts, use browser Canvas/SVG/HTML or a supported JavaScript chart approach, never Python matplotlib.
+- JavaScript graphics using document, window, Canvas 2D, SVG, requestAnimationFrame, or p5.js are routed to a browser iframe. p5.js is loaded from its CDN, so internet is required. Plain JavaScript console code runs through Judge0 and has no DOM.
+- HTML/CSS/JavaScript complete webpages or snippets run in the browser preview using the HTML / CSS / JS Graphics language.
+For graphics requests, choose ONE supported approach and return a complete, self-contained program for that runtime. Prefer Python Turtle if the user explicitly asks for Python Turtle; prefer HTML/CSS/JS for webpage/UI graphics; prefer JavaScript Canvas or p5.js for browser animations. Never generate unsupported GUI/library code as if it will run.
+When writing code: check syntax, imports, class/function names, indentation, braces, quotes, entry point and runtime compatibility. Do not invent APIs or dependencies. Keep code complete and runnable. Use exactly one fenced code block with the correct language tag (python, javascript, html, java, c, cpp, csharp, go, rust, php or ruby). Keep explanations outside the code block short. If requirements are ambiguous, state the assumption rather than silently choosing an incompatible runtime.`;
+ const parts=[{text:(m.role!=='assistant' && i===messages.length-1 ? platformGuide+'\\n\\nUser request:\\n' : '')+String(m.content||'')}];
+  if(i===messages.length-1 && imageData){
+   const match=imageData.match(/^data:([^;]+);base64,(.+)$/);
+   if(!match)throw Error('The selected image format could not be read.');
+   parts.push({inlineData:{mimeType:match[1],data:match[2]}});
+  }
+  return {role:m.role==='assistant'?'model':'user',parts};
+ });
+ if(imageData && (!contents.length || contents[contents.length-1].role!=='user')){
+  const match=imageData.match(/^data:([^;]+);base64,(.+)$/);
+  if(!match)throw Error('The selected image format could not be read.');
+  contents.push({role:'user',parts:[{text:'Please analyze this image.'},{inlineData:{mimeType:match[1],data:match[2]}}]});
+ }
+ let response,data={};
+ if(backendUrl){
+  try{
+   response=await fetch(backendUrl+'/api/gemini',{
+    method:'POST',
+    headers:{'Content-Type':'application/json',...(cfg.accessToken?{'x-unicode-token':cfg.accessToken}:{})},
+    body:JSON.stringify({model,contents})
+   });
+  }catch(err){
+   if(!s.apiKey)throw Error('Could not reach the shared UNICODE AI server. Check its deployment and internet connection. '+(err.message||'Network error'));
+   response=null;
+  }
+  if(response){
+   data=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(data.error||('Shared AI server returned HTTP '+response.status+'.'));
+   const shared=(data.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||'').filter(Boolean).join('\n').trim();
+   if(shared)return shared;
+   throw Error(data.error||'The shared AI server returned no text.');
+  }
+ }
+ if(!s.apiKey)throw Error('Enter your Google Gemini API key in Settings. A key entered here works only on this device. To share one key across devices, configure the shared server.');
+ try{
+  response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','x-goog-api-key':s.apiKey},
+   body:JSON.stringify({contents})
+  });
+ }catch(err){
+  throw Error('Could not connect directly to Gemini from this browser. If this HTML is opened as a local file, browser restrictions may block the request. Use the shared HTTPS backend for reliable multi-device access.');
+ }
+ data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data?.error?.message||('Gemini API returned HTTP '+response.status+'. Check your API key, model name and API access.'));
+ const answer=(data.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||'').filter(Boolean).join('\n').trim();
+ if(!answer)throw Error(data.promptFeedback?.blockReason?'Gemini blocked this prompt: '+data.promptFeedback.blockReason:'Gemini returned no text.');
+ return answer;
+}
+$('aiFixError').onclick=async()=>{
+ const last=window.UNICODE_LAST_ERROR;
+ if(!last)return;
+ const btn=$('aiFixError'),old=btn.textContent;
+ btn.disabled=true;btn.textContent='✦ Fixing with AI…';
+ try{
+  const unsupported=last.language==='python'?unsupportedPythonGraphics(last.source):null;
+  const convert=!!unsupported;
+  const prompt=convert
+   ? `The user's Python code failed because it uses ${unsupported.name}, which is NOT supported in UNICODE. Convert the program into a complete, self-contained HTML/CSS/JavaScript browser app using Canvas 2D, SVG, CSS and DOM only. Preserve its visual goal and interactions. Do not use Python, Tkinter, Pygame, Matplotlib, external GUI packages, or build tools. Return exactly one fenced html code block.\n\nActual runtime error:\n${last.error}\n\nOriginal source:\n\`\`\`python\n${last.source}\n\`\`\``
+   : `Fix this ${last.language} program for UNICODE's exact browser execution environment. Diagnose the actual error, do not guess. Check runtime compatibility, imports, syntax, indentation, function definitions and entry point. Return one complete corrected program in exactly one fenced code block. If the requested output is a GUI or visual program and this language's desktop GUI libraries are unsupported, convert it into a standalone HTML/CSS/JavaScript browser program instead of repeating unsupported imports.\n\nExact error:\n${last.error}\n\nOriginal source:\n\`\`\`${last.language}\n${last.source}\n\`\`\``;
+  const answer=await aiRequest([{role:'user',content:prompt}]);
+  const match=answer.match(/```([a-zA-Z0-9_+#.-]*)\s*\n([\s\S]*?)```/);
+  if(!match)throw Error('AI did not return a complete fenced program.');
+  let language=(match[1]||'').toLowerCase(),fixed=match[2].replace(/\s+$/,'')+'\n';
+  let target=convert?'web':(detectEditorLanguage(language,fixed)||detectEditorLanguage(last.language,fixed)||last.language);
+  if(target==='python'&&unsupportedPythonGraphics(fixed)){
+   throw Error('AI returned another unsupported Python GUI/library program. Please ask it to generate an HTML/CSS/JavaScript browser version.');
+  }
+  current=target;$('lang').value=target;$('filename').textContent=cfg[target][1];
+  setEditorValue(fixed);updateEditorMode();clearGraphics();navigate('ide');
+  $('output').textContent=convert?'Converted the unsupported desktop graphics program into a browser-based HTML/CSS/JavaScript version. Review it and tap Run code.':'AI inserted a corrected program. Review it and tap Run code.';
+  btn.style.display='none';btn.disabled=false;btn.textContent=old;
+  status(convert?'Browser version ready':'AI correction ready','good');
+ }catch(err){
+  $('output').textContent='AI correction failed: '+(err.message||err);
+  btn.disabled=false;btn.textContent=old;status('AI correction failed','bad');
+ }
+};
+$('testBackend').onclick=async()=>{
+ saveAiSettings(); $('backendStatus').textContent='Testing Gemini connection…';
+ try{let answer=await aiRequest([{role:'user',content:'Reply with exactly: UNICODE AI connected.'}]);$('backendStatus').textContent='Connected ✓ '+answer.slice(0,80);$('backendStatus').className='good small'}
+ catch(e){$('backendStatus').textContent=e.message;$('backendStatus').className='bad small'}
+};
+function makeId(){return 'chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)}
+function persist(){if(!$('temporaryChat').checked)localStorage.setItem('unicode-chats',JSON.stringify(chats))}
+function currentChat(){let c=chats.find(x=>x.id===activeChatId);if(!c){c={id:makeId(),title:'New conversation',messages:[],updated:Date.now()};activeChatId=c.id;chats.unshift(c)}return c}
+function renderHistory(){let el=$('historyList');el.innerHTML='';chats.slice().sort((a,b)=>b.updated-a.updated).forEach(c=>{let wrap=document.createElement('div'),b=document.createElement('button'),del=document.createElement('button');b.textContent=c.title||'Conversation';b.onclick=()=>openChat(c.id);del.textContent='Delete';del.className='small danger';del.onclick=()=>{chats=chats.filter(x=>x.id!==c.id);if(activeChatId===c.id){activeChatId=null;$('messages').innerHTML='';assistantBubble('Start a new conversation.')}persist();renderHistory()};wrap.append(b,del);el.append(wrap)})}
+function unsupportedPythonGraphics(source){
+ const patterns=[
+  {name:'Tkinter desktop GUI',re:/^\s*(?:import\s+tkinter\b|from\s+tkinter\b|import\s+_tkinter\b)/m},
+  {name:'Pygame desktop graphics',re:/^\s*(?:import\s+pygame\b|from\s+pygame\b)/m},
+  {name:'Matplotlib plotting',re:/^\s*(?:import\s+matplotlib\b|from\s+matplotlib\b)/m},
+  {name:'PyQt desktop GUI',re:/^\s*(?:from\s+PyQt[56]\b|import\s+PyQt[56]\b)/m},
+  {name:'Kivy desktop/mobile GUI',re:/^\s*(?:import\s+kivy\b|from\s+kivy\b)/m},
+  {name:'OpenGL graphics',re:/^\s*(?:from\s+OpenGL\b|import\s+OpenGL\b)/m}
+ ];
+ return patterns.find(x=>x.re.test(source))||null;
+}
+function showAiRepair(language,source,error){
+ window.UNICODE_LAST_ERROR={language,source,error};
+ $('aiFixError').style.display='inline-flex';
+}
+function detectEditorLanguage(label, code){
+ const tag=String(label||'').trim().toLowerCase().replace(/[`*_]/g,'');
+ const aliases={
+  py:'python',python3:'python',python:'python',
+  js:'javascript',node:'javascript',nodejs:'javascript',javascript:'javascript','p5.js':'javascript',p5:'javascript',
+  html:'web',htm:'web',web:'web','html/css/js':'web','html, css, javascript':'web','html / css / js':'web',
+  c:'c','c++':'cpp',cpp:'cpp','c#':'csharp',csharp:'csharp',
+  java:'java',golang:'go',go:'go',rust:'rust',php:'php',ruby:'ruby'
+ };
+ if(aliases[tag])return aliases[tag];
+ if(/^\s*(?:import\s+turtle\b|from\s+turtle\s+import\b)/m.test(code))return 'python';
+ if(/^\s*<!doctype\s+html|^\s*<html[\s>]/i.test(code))return 'web';
+ if(/(?:createCanvas\s*\(|new\s+p5\s*\(|document\.|window\.|getContext\s*\(|<canvas\b)/i.test(code))return 'javascript';
+ if(/^\s*#include\s*[<"]/m.test(code))return /^\s*#include\s*<iostream>/m.test(code)?'cpp':'c';
+ if(/\bpublic\s+class\s+\w+|\bSystem\.out\.println/.test(code))return 'java';
+ if(/\bpackage\s+main\b/.test(code))return 'go';
+ if(/\bfn\s+main\s*\(/.test(code))return 'rust';
+ if(/^\s*<\?php/m.test(code))return 'php';
+ if(/\busing\s+System;|\bConsole\.WriteLine/.test(code))return 'csharp';
+ return '';
+}
+async function insertAiCodeIntoEditor(language, code, button){
+ let detected=detectEditorLanguage(language,code);
+ const unsupported=(String(language).toLowerCase().includes('python')||String(language).toLowerCase()==='py')?unsupportedPythonGraphics(code):null;
+ if(unsupported){
+  const old=button.textContent;button.disabled=true;button.textContent='Converting for browser…';
+  try{
+   const prompt=`The following Python program uses ${unsupported.name}, which is NOT installed or supported in UNICODE's browser-based execution environment.
+Convert its purpose and visible result into a complete, self-contained HTML/CSS/JavaScript browser program. Use Canvas 2D, SVG, CSS and DOM only; no Python, Tkinter, external GUI packages or build tools. Preserve the requested appearance and interactions as closely as possible. Return exactly one fenced html code block and no other code blocks.
+
+Original Python:
+\`\`\`python
+${code}
+\`\`\``;
+   const answer=await aiRequest([{role:'user',content:prompt}]);
+   const match=answer.match(/```(?:html|HTML)?\s*\n([\s\S]*?)```/);
+   if(!match)throw Error('AI did not return a complete HTML browser version.');
+   code=match[1].trim();detected='web';
+  }catch(err){
+   button.disabled=false;button.textContent=old;
+   $('output').textContent='This Python program uses '+unsupported.name+', which UNICODE cannot run. Browser conversion failed: '+err.message;
+   return;
+  }
+  button.textContent=old;
+ }
+ if(!detected){
+  button.textContent='Choose language manually';
+  button.disabled=false;
+  return;
+ }
+ current=detected;
+ $('lang').value=detected;
+ $('filename').textContent=cfg[detected][1];
+ setEditorValue(code);
+ $('stdin').value='';
+ $('consoleInput').style.display='none';
+ updateEditorMode();
+ clearGraphics();
+ navigate('ide');
+ $('output').textContent='AI code inserted. Review it, provide any required input, then run it.';
+ status('AI code inserted','good');
+ button.textContent='Inserted ✓';
+ button.disabled=true;
+ $('code').scrollIntoView({behavior:'smooth',block:'center'});
+ if(codeEditor)codeEditor.focus();
+}
+function renderAssistantText(container, text){
+ container.innerHTML='';
+ const source=String(text||'');
+ const chunks=source.split(/```([^\n`]*)\n([\s\S]*?)```/g);
+ for(let i=0;i<chunks.length;){
+   const plain=chunks[i++]||'';
+   if(plain){
+     const block=document.createElement('div');block.className='md-text';
+     // Lightweight safe Markdown: bold and inline code; all content remains text, never HTML.
+     const lines=plain.split('\n');
+     lines.forEach((line,index)=>{
+       const p=document.createElement('div');
+       const re=/(\*\*[^*]+\*\*|`[^`]+`)/g;let last=0,m;
+       while((m=re.exec(line))){
+         p.appendChild(document.createTextNode(line.slice(last,m.index)));
+         const el=document.createElement(m[0].startsWith('**')?'strong':'code');
+         if(el.tagName==='CODE')el.className='inline-code';
+         el.textContent=m[0].startsWith('**')?m[0].slice(2,-2):m[0].slice(1,-1);
+         p.appendChild(el);last=re.lastIndex;
+       }
+       p.appendChild(document.createTextNode(line.slice(last)));
+       block.appendChild(p);
+     });
+     container.appendChild(block);
+   }
+   if(i<chunks.length){
+     const language=chunks[i++]||'';
+     const codeText=chunks[i++]||'';
+     const wrap=document.createElement('div');wrap.className='md-code-wrap';
+     const head=document.createElement('div');head.className='md-code-head';
+     const lang=document.createElement('span');lang.textContent=language.trim()||'Code';
+     const copy=document.createElement('button');copy.type='button';copy.className='md-copy';copy.textContent='Copy code';
+     const insert=document.createElement('button');insert.type='button';insert.className='md-copy';insert.textContent='Insert into Editor';
+     const pre=document.createElement('pre');const code=document.createElement('code');
+     code.textContent=codeText.replace(/\n$/,'');
+     insert.addEventListener('click',()=>insertAiCodeIntoEditor(language,code.textContent,insert));
+     pre.appendChild(code);
+     copy.addEventListener('click',async()=>{
+       const value=code.textContent;
+       try{await navigator.clipboard.writeText(value);copy.textContent='Copied!'}
+       catch(e){
+         const ta=document.createElement('textarea');ta.value=value;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+         try{document.execCommand('copy');copy.textContent='Copied!'}catch(err){copy.textContent='Select code to copy'}
+         ta.remove();
+       }
+       setTimeout(()=>copy.textContent='Copy code',1600);
+     });
+     const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';actions.append(copy,insert);head.append(lang,actions);wrap.append(head,pre);container.appendChild(wrap);
+   }
+ }
+}
+function addBubble(text,who='assistant',imageData=null){
+ let d=document.createElement('div');d.className='bubble '+who;
+ if(who==='assistant')renderAssistantText(d,text);else d.textContent=text;
+ if(imageData){let im=document.createElement('img');im.src=imageData;im.alt='Attached image';d.appendChild(im)}
+ $('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight;return d
+}
+function assistantBubble(t){addBubble(t,'assistant')}
+function openChat(id){let c=chats.find(x=>x.id===id);if(!c)return;activeChatId=id;$('messages').innerHTML='';c.messages.forEach(m=>addBubble(m.text,m.role,m.image||null));renderHistory()}
+function newChat(){activeChatId=null;$('messages').innerHTML='';assistantBubble('New conversation. Ask your question in Telugu or English.');}
+function fileToData(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+async function chooseImage(file){selectedImage=file||null;$('imageName').textContent=file?file.name:'No image selected';if(file){let data=await fileToData(file);$('imagePreview').src=data;$('imagePreview').hidden=false}else{$('imagePreview').hidden=true;$('imagePreview').removeAttribute('src')}}
+$('image').onchange=()=>chooseImage($('image').files[0]);$('camera').onchange=()=>chooseImage($('camera').files[0]);
+
+async function send(){
+ let q=$('prompt').value.trim(),f=selectedImage;
+ if(!q&&!f)return;
+ let c=currentChat(), imageData=f?await fileToData(f):null;
+ let label=q||(f?'Please analyze this image.':'');
+ c.messages.push({role:'user',text:label,image:imageData});
+ if(c.messages.length===1)c.title=label.slice(0,42)||'Image question';
+ c.updated=Date.now(); addBubble(label,'user',imageData);
+ $('prompt').value='';$('image').value='';$('camera').value='';selectedImage=null;
+ $('imageName').textContent='No image selected';$('imagePreview').hidden=true;
+ persist();renderHistory();
+ let waiting=addBubble('UNICODE AI is thinking…','assistant');$('send').disabled=true;
+ try{
+   const history=c.messages.slice(-17,-1).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text}));
+   const answer=await aiRequest([...history,{role:'user',content:label}],imageData);
+   renderAssistantText(waiting,answer);c.messages.push({role:'assistant',text:answer});c.updated=Date.now();persist();renderHistory();
+ }catch(e){waiting.textContent='AI request failed: '+e.message+'\nOpen Settings and check your Gemini API key or shared AI connection, then try again.'}
+ finally{$('send').disabled=false}
+}
+$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('newchat').onclick=newChat;
+$('clearChats').onclick=()=>{if(confirm('Delete all locally saved UNICODE conversations from this browser?')){chats=[];activeChatId=null;localStorage.removeItem('unicode-chats');$('messages').innerHTML='';assistantBubble('All local chats were deleted.');renderHistory()}};
+
+$('convert').onclick=async()=>{
+ let btn=$('convert');
+ if(!$('source').value.trim()){$('convertStatus').textContent='Enter source code first.';return}
+ btn.disabled=true;$('convertStatus').textContent='Converting with UNICODE AI…';
+ try{
+   const prompt='Convert the following '+$('from').value+' code into '+$('to').value+'. Preserve the program behavior. Return only the converted source code, without Markdown fences or explanations.\n\n'+$('source').value;
+   const answer=await aiRequest([{role:'user',content:prompt}]);
+   $('converted').value=answer.replace(/^```[a-zA-Z0-9+#.-]*\s*/,'').replace(/\s*```$/,'').trim();
+   $('convertStatus').textContent='Conversion complete. Review and test the result.';
+ }catch(e){$('convertStatus').textContent='Conversion failed: '+e.message}
+ finally{btn.disabled=false}
+};
+
+const learnLessons={
+ variables:{title:'Variables & Data Types',body:'A variable is a named place to store a value. Common types include integer (whole number), float/double (decimal), string (text) and Boolean (true/false).',example:'age = 18\nprice = 25.5\nname = "Rakesh"\nis_student = True',tip:'Choose a clear variable name and use a type that matches the value.'},
+ operators:{title:'Operators',body:'Arithmetic operators perform calculations (+, -, *, /, %). Comparison operators compare values (==, !=, >, <, >=, <=). Logical operators combine conditions (and, or, not).',example:'a = 10\nb = 3\nprint(a + b)  # 13\nprint(a > b)  # True',tip:'Use == to compare values; use = to assign a value.'},
+ conditions:{title:'Conditions',body:'Conditional statements run different code depending on whether a test is true or false. Use if, elif and else in Python.',example:'age = 18\nif age >= 18:\n    print("Adult")\nelse:\n    print("Under 18")',tip:'Indent the statements inside each branch in Python.'},
+ loops:{title:'Loops',body:'A for loop repeats over a sequence or range. A while loop repeats while its condition remains true.',example:'for number in range(1, 6):\n    print(number)\n\ncount = 1\nwhile count <= 3:\n    print(count)\n    count += 1',tip:'Make sure a while-loop condition eventually becomes false.'},
+ functions:{title:'Functions',body:'A function is a reusable block of code. It can accept parameters and return a result.',example:'def add(a, b):\n    return a + b\n\nresult = add(10, 20)\nprint(result)',tip:'Use functions to split a large problem into smaller tasks.'},
+ arrays:{title:'Arrays & Strings',body:'Arrays or lists store multiple values. Strings store text and can be indexed or processed with built-in methods.',example:'marks = [80, 90, 75]\nprint(marks[0])\n\nmessage = "UNICODE"\nprint(message.upper())',tip:'In Python, list indexes start at zero.'}
+};
+const learnPaths={
+ Python:['Install Python and run a first print statement','Variables, data types and input/output','Operators and expressions','if / elif / else conditions','for and while loops','Functions and return values','Lists, tuples and dictionaries','Strings, files and exceptions','Build a small calculator or quiz'],
+ C:['Program structure and printf/scanf','Variables, constants and data types','Operators and expressions','if, else and switch','for, while and do-while loops','One-dimensional and two-dimensional arrays','Functions and recursion basics','Pointers and strings','Build a menu-driven calculator'],
+ 'C++':['Program structure, cout and cin','Variables, data types and operators','Conditions and loops','Functions and function overloading','Arrays, strings and vectors','Classes and objects','Constructors and inheritance','Polymorphism and templates basics','Build a student record program'],
+ Java:['JDK, main method and first program','Variables, primitive types and operators','Conditions and loops','Methods and parameter passing','Arrays and String methods','Classes, objects and constructors','Inheritance and polymorphism','Exceptions and collections basics','Build a simple library manager'],
+ JavaScript:['Variables with let and const','Types, operators and template strings','Conditions and loops','Functions and arrow functions','Arrays and objects','DOM selection and events','Forms and validation','Promises and async/await basics','Build a small interactive webpage']
+};
+const learnChallenges={
+ even:'n = int(input("Enter a number: "))\nif n % 2 == 0:\n    print("Even")\nelse:\n    print("Odd")',
+ largest:'a = int(input("Enter first number: "))\nb = int(input("Enter second number: "))\nif a > b:\n    print("Largest:", a)\nelse:\n    print("Largest:", b)',
+ sum:'n = int(input("Enter N: "))\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint("Sum:", total)',
+ table:'n = int(input("Enter a number: "))\nfor i in range(1, 11):\n    print(n, "x", i, "=", n * i)'
+};
+function completedLessons(){try{return JSON.parse(localStorage.getItem('unicode-learn-completed')||'[]')}catch(e){return []}}
+function updateLearnProgress(){const done=completedLessons();$('learnProgress').textContent=done.length+' / '+Object.keys(learnLessons).length+' lessons completed';document.querySelectorAll('.learn-open').forEach(b=>{const doneNow=done.includes(b.dataset.lesson);b.textContent=doneNow?'Review lesson ✓':'Open lesson'})}
+document.querySelectorAll('.learn-open').forEach(b=>b.onclick=()=>{
+ const lesson=learnLessons[b.dataset.lesson],done=completedLessons(),isDone=done.includes(b.dataset.lesson);
+ const box=$('lessonDetail');box.style.display='block';box.className='tile learn-detail';
+ box.innerHTML='';
+ const h=document.createElement('h3');h.textContent=lesson.title;
+ const p=document.createElement('p');p.textContent=lesson.body;
+ const pre=document.createElement('pre');pre.textContent=lesson.example;
+ const tip=document.createElement('p');tip.textContent='Tip: '+lesson.tip;tip.className='muted';
+ const btn=document.createElement('button');btn.className='btn primary';btn.textContent=isDone?'Completed ✓':'Mark as completed';
+ btn.onclick=()=>{let list=completedLessons();if(!list.includes(b.dataset.lesson))list.push(b.dataset.lesson);localStorage.setItem('unicode-learn-completed',JSON.stringify(list));updateLearnProgress();btn.textContent='Completed ✓'};
+ box.append(h,p,pre,tip,btn);box.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.querySelectorAll('.path-open').forEach(b=>b.onclick=()=>{
+ const steps=learnPaths[b.dataset.path],box=$('pathDetail');box.style.display='block';box.className='tile learn-detail';box.innerHTML='';
+ const h=document.createElement('h3');h.textContent=b.dataset.path+' Learning Path';
+ const list=document.createElement('ol');steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;list.appendChild(li)});
+ box.append(h,list);box.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.querySelectorAll('.challenge-open').forEach(b=>b.onclick=()=>{
+ $('lang').value='python';lang();setEditorValue(learnChallenges[b.dataset.challenge]);navigate('ide');status('Practice challenge loaded','good');$('output').textContent='Challenge loaded. Enter the requested value(s) in Program Input, then tap Run code.';
+});
+updateLearnProgress();
+
+function projects(){let a=[];for(let k in cfg){if(localStorage.getItem('unicode-'+k))a.push(k.toUpperCase()+' · '+cfg[k][1])}$('projectlist').textContent=a.length?a.join('\n'):'No saved projects yet.'}
+$('refresh').onclick=projects;
+
+function initCodeEditor(){
+ if(window.CodeMirror){
+ const ta=$('code');
+ codeEditor=CodeMirror.fromTextArea(ta,{
+  mode:editorModeFor(current),theme:'dracula',lineNumbers:true,matchBrackets:true,
+  autoCloseBrackets:true,styleActiveLine:true,indentUnit:4,tabSize:4,indentWithTabs:false,
+  lineWrapping:editorWrap,viewportMargin:20,extraKeys:{
+   'Tab':cm=>cm.execCommand('insertSoftTab'),
+   'Ctrl-Space':cm=>{if(window.CodeMirror.hint&&window.CodeMirror.hint.anyword)CodeMirror.showHint(cm,CodeMirror.hint.anyword,{completeSingle:false})},
+   'Ctrl-S':()=>{$('save').click()},
+   'Cmd-S':()=>{$('save').click()},
+   'Ctrl-Enter':()=>{$('run').click()},
+   'Cmd-Enter':()=>{$('run').click()}
+  }
+ });
+ codeEditor.on('change',()=>{ta.value=codeEditor.getValue();lines()});
+ $('fontDown').onclick=()=>{editorFontSize=Math.max(10,editorFontSize-1);codeEditor.getWrapperElement().style.fontSize=editorFontSize+'px';codeEditor.refresh()};
+ $('fontUp').onclick=()=>{editorFontSize=Math.min(22,editorFontSize+1);codeEditor.getWrapperElement().style.fontSize=editorFontSize+'px';codeEditor.refresh()};
+ $('toggleWrap').onclick=()=>{editorWrap=!editorWrap;codeEditor.setOption('lineWrapping',editorWrap);$('toggleWrap').textContent='Word wrap: '+(editorWrap?'On':'Off')};
+ $('suggestCode').onclick=()=>{if(window.CodeMirror.hint&&window.CodeMirror.hint.anyword)CodeMirror.showHint(codeEditor,CodeMirror.hint.anyword,{completeSingle:false});else status('Suggestions are unavailable','bad')};
+ }
+}
+function loadEditorScript(url){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(new Error('Editor library failed to load'));document.head.appendChild(s);
+ });
+}
+async function ensureCodeEditor(){
+ if(window.CodeMirror){initCodeEditor();return;}
+ const base='https://cdn.jsdelivr.net/npm/codemirror@5.65.16/';
+ const files=['lib/codemirror.min.js','mode/clike/clike.min.js','mode/python/python.min.js','mode/javascript/javascript.min.js','mode/xml/xml.min.js','mode/css/css.min.js','mode/htmlmixed/htmlmixed.min.js','mode/go/go.min.js','mode/rust/rust.min.js','mode/php/php.min.js','mode/ruby/ruby.min.js','addon/edit/closebrackets.min.js','addon/edit/matchbrackets.min.js','addon/selection/active-line.min.js','addon/hint/show-hint.min.js','addon/hint/anyword-hint.min.js'];
+ try{
+  for(const file of files) await loadEditorScript(base+file);
+  for(const file of ['lib/codemirror.css','theme/dracula.min.css']){
+   const link=document.createElement('link');link.rel='stylesheet';link.href=base+file;document.head.appendChild(link);
+  }
+  initCodeEditor();
+ }catch(error){
+  $('editorMode').textContent='Syntax highlighting unavailable · Check internet and reload';
+  status('Editor is in plain-text fallback mode because editor libraries could not load','bad');
+ }
+}
+ensureCodeEditor();
+
+
+// UNICODE Advanced Graphics Studio
+const studioCanvas=$('studioCanvas');
+let studioAnimation=0;
+function studioMarkup(){
+ const scene=$('studioScene').value,fg=$('studioColor').value,bg=$('studioBg').value,w=Number($('studioSize').value),h=Math.round(w*420/640);
+ let drawing='';
+ if(scene==='orbit') drawing=`ctx.translate(w/2,h/2);for(let r=55;r<=145;r+=45){ctx.beginPath();ctx.ellipse(0,0,r,r*.42,0,0,Math.PI*2);ctx.strokeStyle=fg+'99';ctx.lineWidth=2;ctx.stroke()}for(let i=0;i<8;i++){let a=i*Math.PI/4;ctx.beginPath();ctx.arc(Math.cos(a)*125,Math.sin(a)*52,7,0,Math.PI*2);ctx.fillStyle=i%2?'#f7c76b':fg;ctx.fill()}ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.fillStyle='#ffe08a';ctx.shadowBlur=24;ctx.shadowColor='#ffe08a';ctx.fill();`;
+ if(scene==='particles') drawing=`for(let i=0;i<95;i++){let x=(i*97%w),y=(i*53%h),r=2+(i%5);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fg+(i%3?'aa':'ff');ctx.fill();if(i%4===0){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo((x+65)%w,(y+38)%h);ctx.strokeStyle=fg+'44';ctx.stroke()}}`;
+ if(scene==='geometry') drawing=`ctx.translate(w/2,h/2);for(let i=0;i<18;i++){ctx.save();ctx.rotate(i*Math.PI/9);ctx.strokeStyle=fg+(i%2?'aa':'ff');ctx.lineWidth=2;ctx.strokeRect(-65,-65,130,130);ctx.restore()}ctx.beginPath();ctx.arc(0,0,48,0,Math.PI*2);ctx.fillStyle=fg+'55';ctx.fill();`;
+ if(scene==='waves') drawing=`for(let j=0;j<8;j++){ctx.beginPath();for(let x=0;x<=w;x+=4){let y=h/2+Math.sin(x*.018+j*.55)*35+Math.sin(x*.008+j)*48+j*5-20;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=fg+(j%2?'88':'ff');ctx.lineWidth=2;ctx.shadowBlur=12;ctx.shadowColor=fg;ctx.stroke()}ctx.shadowBlur=0;`;
+ return {scene,fg,bg,w,h,drawing};
+}
+function studioDraw(){
+ cancelAnimationFrame(studioAnimation);
+ const d=studioMarkup(),c=studioCanvas,ctx=c.getContext('2d');c.width=d.w;c.height=d.h;
+ ctx.fillStyle=d.bg;ctx.fillRect(0,0,d.w,d.h);ctx.save();ctx.fillStyle=d.fg;ctx.strokeStyle=d.fg;ctx.lineCap='round';
+ try{new Function('ctx','w','h',d.drawing)(ctx,d.w,d.h)}catch(e){$('studioStatus').textContent='Render error: '+e.message;return}
+ ctx.restore();$('studioStatus').textContent=d.scene+' rendered · '+d.w+' × '+d.h+' · Preview ready';
+}
+function studioHtml(){
+ const d=studioMarkup();
+ return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNICODE Graphics</title><style>body{margin:0;background:${d.bg};display:grid;place-items:center;min-height:100vh}canvas{max-width:100%;height:auto}</style></head><body><canvas id="art" width="${d.w}" height="${d.h}"></canvas><script>const c=document.getElementById('art'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.fillStyle=${JSON.stringify(d.bg)};ctx.fillRect(0,0,w,h);ctx.fillStyle=${JSON.stringify(d.fg)};ctx.strokeStyle=${JSON.stringify(d.fg)};${d.drawing}<\/script></body></html>`;
+}
+$('studioRender').onclick=studioDraw;
+$('studioClear').onclick=()=>{cancelAnimationFrame(studioAnimation);studioCanvas.getContext('2d').clearRect(0,0,studioCanvas.width,studioCanvas.height);$('studioStatus').textContent='Preview cleared.'};
+$('studioCode').onclick=()=>{$('lang').value='web';lang();setEditorValue(studioHtml());navigate('ide');$('output').textContent='Graphics Studio HTML loaded. Tap Run code to open it in the main preview.';status('Studio code loaded','good')};
+['studioScene','studioColor','studioBg','studioSize'].forEach(id=>$(id).addEventListener('change',studioDraw));
+
+// Learning dashboard derives its numbers from the existing lesson completion store.
+function updateDashboard(){
+ const done=completedLessons(),total=Object.keys(learnLessons).length,pct=Math.round(done.length/total*100);
+ $('dashDone').textContent=done.length;$('dashTotal').textContent=total;$('dashPercent').textContent=pct+'%';
+ $('dashStatus').textContent=pct===100?'Completed':done.length?'In progress':'Start now';
+ $('dashProgressText').textContent=pct+'%';$('dashProgressBar').style.width=pct+'%';
+}
+const originalUpdateLearnProgress=updateLearnProgress;
+updateLearnProgress=function(){originalUpdateLearnProgress();updateDashboard()};
+$('dashGoLearn').onclick=()=>navigate('learn');
+document.querySelectorAll('.dash-link').forEach(b=>b.onclick=()=>navigate(b.dataset.target));
+$('dashPractice').onclick=()=>{document.querySelector('.challenge-open')?.click()};
+$('dashAsk').onclick=()=>{navigate('ai');$('prompt').value='Teach me the most important beginner programming concepts with simple examples.';$('prompt').focus()};
+$('dashReset').onclick=()=>{if(confirm('Reset all completed lesson progress on this device?')){localStorage.removeItem('unicode-learn-completed');updateLearnProgress();updateDashboard();$('lessonDetail').style.display='none'}};
+
+// Workspace customization preferences
+function applyCustomPreferences(save=true){
+ const theme=$('customTheme').value,accent=$('customAccent').value,font=$('customFont').value,editorTheme=$('customEditorTheme').value;
+ document.documentElement.dataset.theme=theme;document.documentElement.style.setProperty('--accent',accent);
+ const rgb=hex=>{const n=parseInt(hex.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]};
+ const c=rgb(accent),mix=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t)),hex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
+ const accent2=hex(mix(c,[49,200,232],.55)),accent3=hex(mix(c,[236,120,200],.45));
+ document.documentElement.style.setProperty('--accent2',accent2);document.documentElement.style.setProperty('--accent3',accent3);
+ document.documentElement.style.setProperty('--accent-gradient',`linear-gradient(115deg,${accent},${accent2},${accent3})`);
+ if(codeEditor){codeEditor.setOption('theme',editorTheme);codeEditor.getWrapperElement().style.fontSize=font+'px';codeEditor.refresh()}
+ if(save)localStorage.setItem('unicode-customization',JSON.stringify({theme,accent,font,editorTheme}));
+ $('customStatus').textContent='Preferences applied and saved on this device.';
+}
+function loadCustomPreferences(){
+ let p={};try{p=JSON.parse(localStorage.getItem('unicode-customization')||'{}')}catch(e){}
+ $('customTheme').value=p.theme||localStorage.getItem('unicode-theme')||'dark';
+ $('customAccent').value=p.accent||'#829cff';$('customFont').value=p.font||'13';$('customEditorTheme').value=p.editorTheme||'dracula';
+ document.documentElement.style.setProperty('--accent',$('customAccent').value);
+}
+$('applyCustom').onclick=()=>applyCustomPreferences(true);
+$('resetCustom').onclick=()=>{localStorage.removeItem('unicode-customization');$('customTheme').value='dark';$('customAccent').value='#829cff';$('customFont').value='13';$('customEditorTheme').value='dracula';applyCustomPreferences(true)};
+$('theme').onclick=()=>{$('customTheme').value=document.documentElement.dataset.theme==='light'?'dark':'light';applyCustomPreferences(true)};
+loadCustomPreferences();
+
+// AI coding shortcuts route tasks into the existing UNICODE AI chat.
+function codingPrompt(task){
+ const lang=$('codingLanguage').value,level=$('codingLevel').value,request=$('codingRequest').value.trim();
+ const code=/following|current editor code|this code|program and explain/i.test(task)?editorValue():'';
+ const full=`Act as a careful programming tutor inside UNICODE. Language: ${lang}. Explanation level: ${level}. ${task}\n${request?'\nUser requirement: '+request:''}${code?'\n\nCurrent editor code:\n'+code:''}\nUse clear headings. When generating code, provide a complete code block and explain how to run it.`;
+ navigate('ai');$('prompt').value=full;$('prompt').focus();
+}
+document.querySelectorAll('.coding-action').forEach(b=>b.onclick=()=>codingPrompt(b.dataset.task));
+$('codingAsk').onclick=()=>{if(!$('codingRequest').value.trim()){alert('Describe your coding task first.');return}codingPrompt('Help me with this programming task: ')};
+$('codingUseEditor').onclick=()=>{$('codingRequest').value='Please review and help with my current editor code.';codingPrompt('Explain, review and improve the current editor code: ')};
+
+lang();projects();loadSettings();chats=JSON.parse(localStorage.getItem('unicode-chats')||'[]');renderHistory();
+if(chats.length)openChat(chats[0].id);
+updateDashboard();
+if(localStorage.getItem('unicode-customization')){const pref=JSON.parse(localStorage.getItem('unicode-customization'));$('customTheme').value=pref.theme||'dark';$('customAccent').value=pref.accent||'#829cff';$('customFont').value=pref.font||'13';$('customEditorTheme').value=pref.editorTheme||'dracula';applyCustomPreferences(false)}
+</script>
+
+<script>
+(function(){
+  const byId=id=>document.getElementById(id);
+  const mic=byId('voiceMic'), read=byId('voiceRead'), stop=byId('voiceStop');
+  const prompt=byId('prompt'), status=byId('voiceStatus'), lang=byId('voiceLanguage');
+  if(!mic||!prompt||!status)return;
+
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let recognition=null, listening=false;
+
+  function setStatus(message){status.textContent=message;}
+  function setListening(on){
+    listening=on;
+    mic.classList.toggle('listening',on);
+    mic.textContent=on?'■ Stop listening':'🎤 Speak';
+  }
+
+  if(!SpeechRecognition){
+    mic.disabled=true;
+    mic.title='Speech recognition is not supported in this browser.';
+    setStatus('Voice input is not supported in this browser. Try an updated Chrome browser. Text chat still works.');
+  }else{
+    recognition=new SpeechRecognition();
+    recognition.continuous=false;
+    recognition.interimResults=true;
+    recognition.maxAlternatives=1;
+    recognition.onstart=()=>{setListening(true);setStatus('Listening… Speak now.');};
+    recognition.onresult=event=>{
+      let finalText='', interim='';
+      for(let i=event.resultIndex;i<event.results.length;i++){
+        const part=event.results[i][0].transcript;
+        if(event.results[i].isFinal)finalText+=part; else interim+=part;
+      }
+      if(finalText)prompt.value=(prompt.value?prompt.value+' ':'')+finalText;
+      setStatus(finalText?'Speech converted to text. Press Send to ask UNICODE.':('Hearing: '+interim));
+    };
+    recognition.onerror=event=>{
+      const messages={
+        'not-allowed':'Microphone permission denied. Allow microphone access in browser settings.',
+        'service-not-allowed':'Speech recognition service is unavailable.',
+        'no-speech':'No speech detected. Tap Speak and try again.',
+        'network':'Speech recognition network error. Check your connection.'
+      };
+      setStatus(messages[event.error]||('Voice input error: '+event.error));
+    };
+    recognition.onend=()=>setListening(false);
+    mic.addEventListener('click',()=>{
+      if(listening){recognition.stop();return;}
+      try{recognition.lang=lang.value;recognition.start();}
+      catch(e){setStatus('Could not start microphone. Please try again.');}
+    });
+  }
+
+  function latestAnswer(){
+    const bubbles=[...document.querySelectorAll('#messages .bubble.assistant')];
+    for(let i=bubbles.length-1;i>=0;i--){
+      const text=bubbles[i].innerText.trim();
+      if(text && !/thinking…|thinking\.\.\./i.test(text))return text;
+    }
+    return '';
+  }
+  if(read)read.addEventListener('click',()=>{
+    if(!('speechSynthesis' in window)){setStatus('Speech output is not supported in this browser.');return;}
+    const text=latestAnswer();
+    if(!text){setStatus('There is no AI answer to read yet.');return;}
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(text);
+    const telugu=/[\u0C00-\u0C7F]/.test(text);
+    utterance.lang=telugu?'te-IN':(lang.value==='te-IN'?'te-IN':'en-IN');
+    utterance.rate=1;
+    utterance.onstart=()=>setStatus('UNICODE is speaking…');
+    utterance.onend=()=>setStatus('Voice playback finished.');
+    utterance.onerror=()=>setStatus('Could not play this voice. Try another browser voice.');
+    window.speechSynthesis.speak(utterance);
+  });
+  if(stop)stop.addEventListener('click',()=>{
+    if(recognition&&listening)recognition.stop();
+    if('speechSynthesis' in window)window.speechSynthesis.cancel();
+    setStatus('Voice playback/listening stopped.');
+  });
+})();
+</script>
+\n</body>
+</html>
